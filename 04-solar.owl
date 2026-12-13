@@ -156,49 +156,70 @@ face "solar" {
 
       if body.kind == "solar" {
         let maxR = min(width, height) * (mini ? 0.44 : 0.46)
-        let tilt = 0.56
+        let tilt = 0.66
         let sunCol = synced ? accent : #FFE082
+        let sunRim = synced ? mix(accent, fgCol, 0.3) : #FF9F38
         let trackCol = alpha(synced ? mutCol : #848C9E, mini ? 0.22 : 0.28)
 
-        // Central Sun glow + ASCII Sun.
-        circle(cx, cy, maxR * 0.26, fill: radial(cx, cy, maxR * 0.26, [
-          alpha(sunCol, 0.22),
-          alpha(sunCol, 0.05),
+        // Central Sun glow + small-font ASCII sphere.
+        circle(cx, cy, maxR * 0.28, fill: radial(cx, cy, maxR * 0.28, [
+          alpha(sunCol, 0.26),
+          alpha(sunRim, 0.08),
           alpha(sunCol, 0)
         ]))
-        let sunPulse = sin(time * 2.2) > 0 ? "@" : "#"
-        let sunSize = mini ? clamp(maxR * 0.28, 10, 16) : clamp(maxR * 0.16, 16, 26)
-        text(sunPulse, cx, cy, size: sunSize, align: center, font: mono, bold: true, color: sunCol)
-        if !mini {
-          text("*", cx - sunSize * 0.72, cy, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
-          text("*", cx + sunSize * 0.72, cy, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
-          text(":", cx, cy - sunSize * 0.72, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
-          text(":", cx, cy + sunSize * 0.72, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
+        let sunFs = mini ? 3.2 : 5.2
+        let sunLh = sunFs * 1.05
+        let sunPulse = sin(time * 2.2) > 0
+        let sunArt = sunPulse
+          ? [".:*%@%*:", ":+%@@@@%+:", "+%@@@@@@%+", ":+%@@@@%+:", ".:*%@%*:"]
+          : [".:+%#%+:.", ":*#@@@@#*:", "*#@@@@@@#*", ":*#@@@@#*:", ".:+%#%+:. "]
+        for sr, si in sunArt {
+          let sy = cy + (si - 2) * sunLh
+          text(sr, cx, sy, size: sunFs, align: center, font: mono, bold: true, color: si == 2 ? sunCol : mix(sunCol, sunRim, 0.4))
         }
 
-        // Orbit tracks + orbiting planets.
+        // Mini 3D-shaded ASCII sphere templates for small, medium, and giant planets.
+        let smallArt = [".:#", ":+@", ".:+"]
+        let medArt = [".:+#.", ".:+%@#", ".:+#."]
+        let giantArt = [".:+%#.", ".:=*%@#", ".:-+%@@@#", ".:=*%@#", ".:+%#."]
+        let saturnArt = [".:+%#.", ".:=*%@#", "--==-+%@@@#==--", ".:=*%@#", ".:+%#."]
+
+        // Orbit tracks + orbiting ASCII sphere planets.
         for pl, pi in orbitPlanets {
           let rx = maxR * pl.r
           let ry = rx * tilt
-          // Subtle ASCII dotted ellipse (every other planet in mini to stay super clean).
           if !mini || pi % 2 == 1 {
             for a in orbitDots {
-              text(".", cx + cos(a) * rx, cy + sin(a) * ry, size: mini ? 6 : 8, align: center, font: mono, color: trackCol)
+              text(".", cx + cos(a) * rx, cy + sin(a) * ry, size: mini ? 5.5 : 7.5, align: center, font: mono, color: trackCol)
             }
           }
-          let ang = time * pl.speed * 0.55 + pl.phase
+          let ang = time * pl.speed * 0.52 + pl.phase
           let px = cx + cos(ang) * rx
           let py = cy + sin(ang) * ry
           let pCol = synced ? mix(accent, fgCol, pi / 10) : pl.col
-          let pSize = mini ? (pl.id == "jupiter" || pl.id == "saturn" ? 11 : 9) : (pl.id == "jupiter" || pl.id == "saturn" ? 15 : 12)
-          // Saturn's mini ASCII ring in solar view!
-          if pl.id == "saturn" {
-            text("-#-", px, py, size: pSize, align: center, font: mono, bold: true, color: pCol)
-          } else {
-            text(pl.g, px, py, size: pSize, align: center, font: mono, bold: true, color: pCol)
+
+          let pFs = mini ? 2.8 : 4.6
+          let pLh = pFs * 1.05
+          let art = pl.id == "saturn" ? saturnArt
+            : pl.id == "jupiter" ? giantArt
+            : pl.id == "mercury" || pl.id == "mars" ? smallArt
+            : medArt
+          let mid = (len(art) - 1) / 2
+
+          // Soft glow behind each mini ASCII sphere.
+          circle(px, py, pLh * (mid + 1.6), fill: radial(px, py, pLh * (mid + 1.6), [alpha(pCol, 0.2), alpha(pCol, 0)]))
+
+          if !mini && pl.id == "uranus" {
+            text(":", px, py - pLh * 2.1, size: pFs, align: center, font: mono, color: alpha(pCol, 0.72))
+            text(":", px, py + pLh * 2.1, size: pFs, align: center, font: mono, color: alpha(pCol, 0.72))
           }
+
+          for pr, ri in art {
+            text(pr, px, py + (ri - mid) * pLh, size: pFs, align: center, font: mono, bold: true, color: pCol)
+          }
+
           if !mini {
-            text(pl.short, px, py + 12, size: 7.5, align: center, font: mono, letterSpacing: 0.8, color: alpha(pCol, 0.78))
+            text(pl.short, px, py + (mid + 1.4) * pLh + 6, size: 7.5, align: center, font: mono, letterSpacing: 0.9, color: alpha(pCol, 0.85))
           }
         }
       } else {
