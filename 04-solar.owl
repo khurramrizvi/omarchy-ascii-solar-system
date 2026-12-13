@@ -1,9 +1,9 @@
 face "solar" {
-  // Full-screen minimal ASCII animated Solar System: smooth 24fps orbits, shaded 3D planets,
-  // depth-scaled moons & rings, and a customizable 1-to-10 grid view.
+  // Full-screen minimal ASCII animated Solar System: dedicated planet views with rotating moons & rings,
+  // full Solar System overview, and a customizable 1-to-10 grid view.
 
   page: -4
-  meta { owl: 23; description: "Minimal ASCII animated Solar System with dedicated planet views, rotating moons, rings, and a customizable multi-planet grid"; version: "1.1"; license: "MIT"; category: "fun" }
+  meta { owl: 23; description: "Minimal ASCII animated Solar System with dedicated planet views, rotating moons, rings, and a customizable multi-planet grid"; version: "1.0"; license: "MIT"; category: "fun" }
 
   statusBar: false
   edge: true
@@ -17,8 +17,7 @@ face "solar" {
   state editing = false                  // grid arrangement editor
   state colorMode = "original" persist   // "original" | "theme"
 
-  // Battery-efficient smooth animation: 1fps in editor, 12fps on battery saver, locked 24fps live.
-  fps: editing ? 1 : modes.saver ? 12 : 24
+  fps: modes.saver ? 6 : 12
 
   let synced = colorMode == "theme"
   let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
@@ -32,34 +31,34 @@ face "solar" {
 
   // All 10 selectable celestial views.
   let bodies = [
-    { id: "solar",   name: "SOLAR SYSTEM", short: "SOLAR",   sub: "8 PLANETS  ·  1 STAR  ·  HELIOCENTRIC",        detail: "TAP TO CYCLE  ·  OR SWITCH TO GRID",      cLow: #7B859B, cHigh: #FFE28A, glow: #FFBE55, kind: "solar",   spin: 0.0,   ring: "none", moons: [] },
-    { id: "sun",     name: "THE SUN",      short: "SUN",     sub: "G2V STAR  ·  5,778 K  ·  99.8% MASS",          detail: "CONVECTIVE PHOTOSPHERE & CORONA",         cLow: #D96B27, cHigh: #FFF1A8, glow: #FF9F38, kind: "sun",     spin: 0.22,  ring: "none", moons: [] },
-    { id: "mercury", name: "MERCURY",      short: "MERCURY", sub: "0.39 AU  ·  88D ORBIT  ·  0 MOONS",            detail: "CRATERED SILICATE CRUST",                 cLow: #7D7872, cHigh: #DDD8CE, glow: #BDB6AA, kind: "crater",  spin: 0.16,  ring: "none", moons: [] },
-    { id: "venus",   name: "VENUS",        short: "VENUS",   sub: "0.72 AU  ·  225D ORBIT  ·  0 MOONS",           detail: "RETROGRADE SULFURIC CLOUD DECK",          cLow: #B58845, cHigh: #F5E5BD, glow: #E6C47E, kind: "swirl",   spin: -0.14, ring: "none", moons: [] },
-    { id: "earth",   name: "EARTH",        short: "EARTH",   sub: "1.00 AU  ·  365D ORBIT  ·  1 MOON",            detail: "MOON  ·  27.3D SIDEREAL ORBIT",           cLow: #2E6DA8, cHigh: #CFE9FF, glow: #5FA8E8, kind: "earth",   spin: 0.42,  ring: "none", moons: [
-      { name: "MOON", r: 1.66, speed: 0.58, phase: 0.4, tilt: 0.36, sz: 1.0, col: #DCE2EE }
+    { id: "solar",   name: "SOLAR SYSTEM", short: "SOLAR",   sub: "8 PLANETS  ·  1 STAR  ·  HELIOCENTRIC",        detail: "TAP ANY BODY OR SWITCH TO GRID",         cLow: #7B859B, cHigh: #FFE28A, glow: #FFBE55, kind: "solar",   spin: 0.0,  ring: "none",  moons: [] },
+    { id: "sun",     name: "THE SUN",      short: "SUN",     sub: "G2V STAR  ·  5,778 K  ·  99.8% MASS",          detail: "CONVECTIVE PHOTOSPHERE & CORONA",        cLow: #D96B27, cHigh: #FFF1A8, glow: #FF9F38, kind: "sun",     spin: 0.18, ring: "none",  moons: [] },
+    { id: "mercury", name: "MERCURY",      short: "MERCURY", sub: "0.39 AU  ·  88D ORBIT  ·  0 MOONS",            detail: "CRATERED SILICATE CRUST",                cLow: #7D7872, cHigh: #DDD8CE, glow: #BDB6AA, kind: "crater",  spin: 0.14, ring: "none",  moons: [] },
+    { id: "venus",   name: "VENUS",        short: "VENUS",   sub: "0.72 AU  ·  225D ORBIT  ·  0 MOONS",           detail: "RETROGRADE SULFURIC CLOUD DECK",         cLow: #B58845, cHigh: #F5E5BD, glow: #E6C47E, kind: "swirl",   spin: -0.12, ring: "none", moons: [] },
+    { id: "earth",   name: "EARTH",        short: "EARTH",   sub: "1.00 AU  ·  365D ORBIT  ·  1 MOON",            detail: "MOON  ·  27.3D SIDEREAL ORBIT",          cLow: #2E6DA8, cHigh: #CFE9FF, glow: #5FA8E8, kind: "earth",   spin: 0.38, ring: "none",  moons: [
+      { name: "MOON", r: 1.62, speed: 0.55, phase: 0.4, tilt: 0.34, g: "o" }
     ] },
-    { id: "mars",    name: "MARS",         short: "MARS",    sub: "1.52 AU  ·  687D ORBIT  ·  2 MOONS",           detail: "PHOBOS  ·  DEIMOS",                       cLow: #9E432C, cHigh: #F2A885, glow: #D96C4A, kind: "mars",    spin: 0.36,  ring: "none", moons: [
-      { name: "PHOBOS", r: 1.42, speed: 1.08, phase: 0.8, tilt: 0.32, sz: 0.72, col: #D4B4A2 },
-      { name: "DEIMOS", r: 1.84, speed: 0.48, phase: 3.1, tilt: 0.36, sz: 0.65, col: #C7B8AE }
+    { id: "mars",    name: "MARS",         short: "MARS",    sub: "1.52 AU  ·  687D ORBIT  ·  2 MOONS",           detail: "PHOBOS  ·  DEIMOS",                      cLow: #9E432C, cHigh: #F2A885, glow: #D96C4A, kind: "mars",    spin: 0.34, ring: "none",  moons: [
+      { name: "PHOBOS", r: 1.38, speed: 1.15, phase: 0.8, tilt: 0.30, g: "." },
+      { name: "DEIMOS", r: 1.78, speed: 0.48, phase: 3.1, tilt: 0.34, g: "*" }
     ] },
-    { id: "jupiter", name: "JUPITER",      short: "JUPITER", sub: "5.20 AU  ·  11.9Y ORBIT  ·  95 MOONS",         detail: "IO  ·  EUROPA  ·  GANYMEDE  ·  CALLISTO", cLow: #A86F48, cHigh: #F2DFC4, glow: #D9A679, kind: "bands",   spin: 0.68,  ring: "none", moons: [
-      { name: "IO",  r: 1.38, speed: 1.25, phase: 0.2, tilt: 0.26, sz: 0.78, col: #F2D879 },
-      { name: "EUR", r: 1.60, speed: 0.86, phase: 2.0, tilt: 0.28, sz: 0.72, col: #D9E8F5 },
-      { name: "GAN", r: 1.84, speed: 0.56, phase: 4.1, tilt: 0.30, sz: 0.98, col: #D6CBB8 },
-      { name: "CAL", r: 2.10, speed: 0.36, phase: 5.4, tilt: 0.32, sz: 0.86, col: #B3A89C }
+    { id: "jupiter", name: "JUPITER",      short: "JUPITER", sub: "5.20 AU  ·  11.9Y ORBIT  ·  95 MOONS",         detail: "IO  ·  EUROPA  ·  GANYMEDE  ·  CALLISTO", cLow: #A86F48, cHigh: #F2DFC4, glow: #D9A679, kind: "bands",   spin: 0.65, ring: "none",  moons: [
+      { name: "IO",  r: 1.36, speed: 1.35, phase: 0.2, tilt: 0.24, g: "o" },
+      { name: "EUR", r: 1.56, speed: 0.92, phase: 2.0, tilt: 0.26, g: "*" },
+      { name: "GAN", r: 1.78, speed: 0.60, phase: 4.1, tilt: 0.28, g: "O" },
+      { name: "CAL", r: 2.02, speed: 0.38, phase: 5.4, tilt: 0.30, g: "+" }
     ] },
-    { id: "saturn",  name: "SATURN",       short: "SATURN",  sub: "9.58 AU  ·  29.5Y ORBIT  ·  146 MOONS",        detail: "RING SYSTEM  ·  ENCELADUS · RHEA · TITAN", cLow: #B59965, cHigh: #F7E8BE, glow: #E3CA8D, kind: "saturn", spin: 0.58,  ring: "flat", moons: [
-      { name: "ENC",   r: 1.54, speed: 1.10, phase: 1.0, tilt: 0.30, sz: 0.66, col: #E6F2FA },
-      { name: "RHEA",  r: 1.88, speed: 0.66, phase: 3.7, tilt: 0.32, sz: 0.78, col: #D8D4CC },
-      { name: "TITAN", r: 2.20, speed: 0.38, phase: 5.2, tilt: 0.34, sz: 1.05, col: #F0C475 }
+    { id: "saturn",  name: "SATURN",       short: "SATURN",  sub: "9.58 AU  ·  29.5Y ORBIT  ·  146 MOONS",        detail: "RING SYSTEM  ·  ENCELADUS · RHEA · TITAN", cLow: #B59965, cHigh: #F7E8BE, glow: #E3CA8D, kind: "saturn",  spin: 0.55, ring: "flat",  moons: [
+      { name: "ENC",   r: 1.50, speed: 1.15, phase: 1.0, tilt: 0.28, g: "." },
+      { name: "RHEA",  r: 1.84, speed: 0.68, phase: 3.7, tilt: 0.30, g: "*" },
+      { name: "TITAN", r: 2.15, speed: 0.38, phase: 5.2, tilt: 0.32, g: "O" }
     ] },
-    { id: "uranus",  name: "URANUS",       short: "URANUS",  sub: "19.2 AU  ·  84Y ORBIT  ·  97.8° TILT",         detail: "VERTICAL RINGS  ·  TITANIA  ·  OBERON",   cLow: #4E9EB0, cHigh: #CEF6FC, glow: #7AD6E6, kind: "ice",     spin: -0.36, ring: "vert", moons: [
-      { name: "TITANIA", r: 1.58, speed: 0.72, phase: 0.6, tilt: 0.30, sz: 0.82, col: #C9E8ED },
-      { name: "OBERON",  r: 1.94, speed: 0.44, phase: 3.5, tilt: 0.32, sz: 0.76, col: #B8C9D4 }
+    { id: "uranus",  name: "URANUS",       short: "URANUS",  sub: "19.2 AU  ·  84Y ORBIT  ·  97.8° TILT",         detail: "VERTICAL RINGS  ·  TITANIA  ·  OBERON",  cLow: #4E9EB0, cHigh: #CEF6FC, glow: #7AD6E6, kind: "ice",     spin: -0.35, ring: "vert", moons: [
+      { name: "TIT", r: 1.55, speed: 0.72, phase: 0.6, tilt: 0.28, g: "*" },
+      { name: "OBE", r: 1.88, speed: 0.44, phase: 3.5, tilt: 0.30, g: "o" }
     ] },
-    { id: "neptune", name: "NEPTUNE",      short: "NEPTUNE", sub: "30.1 AU  ·  165Y ORBIT  ·  16 MOONS",         detail: "TRITON (RETROGRADE ORBIT)",               cLow: #2E55C4, cHigh: #A6C8FF, glow: #5588F5, kind: "ice",     spin: 0.44,  ring: "none", moons: [
-      { name: "TRITON", r: 1.72, speed: -0.60, phase: 1.7, tilt: 0.40, sz: 0.92, col: #D4DEEE }
+    { id: "neptune", name: "NEPTUNE",      short: "NEPTUNE", sub: "30.1 AU  ·  165Y ORBIT  ·  16 MOONS",         detail: "TRITON (RETROGRADE ORBIT)",              cLow: #2E55C4, cHigh: #A6C8FF, glow: #5588F5, kind: "ice",     spin: 0.42, ring: "none",  moons: [
+      { name: "TRITON", r: 1.66, speed: -0.62, phase: 1.7, tilt: 0.38, g: "o" }
     ] }
   ]
 
@@ -69,21 +68,21 @@ face "solar" {
 
   // 8 planets for the Solar System overview.
   let orbitPlanets = [
-    { id: "mercury", short: "MER", r: 0.21, speed: 1.45, phase: 0.5, g: "o",     col: #CFC9BE, sz: 0.85 },
-    { id: "venus",   short: "VEN", r: 0.31, speed: 1.02, phase: 2.1, g: "(o)",   col: #F0D69A, sz: 0.95 },
-    { id: "earth",   short: "EAR", r: 0.42, speed: 0.76, phase: 3.8, g: "(@)",   col: #6CB8FF, sz: 1.0  },
-    { id: "mars",    short: "MAR", r: 0.53, speed: 0.56, phase: 5.2, g: "(o)",   col: #E87D5A, sz: 0.9  },
-    { id: "jupiter", short: "JUP", r: 0.67, speed: 0.34, phase: 1.1, g: "(=@=)", col: #E8BA88, sz: 1.25 },
-    { id: "saturn",  short: "SAT", r: 0.80, speed: 0.24, phase: 4.4, g: "~(#)~", col: #F2DA9B, sz: 1.15 },
-    { id: "uranus",  short: "URA", r: 0.90, speed: 0.16, phase: 2.8, g: "|o|",   col: #88E2EE, sz: 1.0  },
-    { id: "neptune", short: "NEP", r: 1.00, speed: 0.11, phase: 0.2, g: "(0)",   col: #6C9CFF, sz: 1.0  }
+    { id: "mercury", short: "MER", r: 0.19, speed: 1.55, phase: 0.5, g: ".", col: #CFC9BE },
+    { id: "venus",   short: "VEN", r: 0.29, speed: 1.05, phase: 2.1, g: "o", col: #F0D69A },
+    { id: "earth",   short: "EAR", r: 0.40, speed: 0.78, phase: 3.8, g: "O", col: #6CB8FF },
+    { id: "mars",    short: "MAR", r: 0.51, speed: 0.56, phase: 5.2, g: "o", col: #E87D5A },
+    { id: "jupiter", short: "JUP", r: 0.65, speed: 0.34, phase: 1.1, g: "@", col: #E8BA88 },
+    { id: "saturn",  short: "SAT", r: 0.78, speed: 0.24, phase: 4.4, g: "#", col: #F2DA9B },
+    { id: "uranus",  short: "URA", r: 0.89, speed: 0.16, phase: 2.8, g: "0", col: #88E2EE },
+    { id: "neptune", short: "NEP", r: 0.99, speed: 0.11, phase: 0.2, g: "0", col: #6C9CFF }
   ]
 
-  // Precomputed 3D sphere grids: 15 rows for Focus View (fast <3ms -> locked 24fps!), 9 rows for Grid View.
+  // Precomputed 3D sphere grids: 19 rows for Focus View, 11 rows for Grid View.
   let ramp = ".,:;-=+*#%@"
   let aspect = 0.54
 
-  let focusR = 7
+  let focusR = 9
   let focusMaxC = floor(focusR / aspect)
   let focusRows = range(focusR * 2 + 1).map(ri => {
     r: ri - focusR,
@@ -117,28 +116,21 @@ face "solar" {
     })
   })
 
-  // Precomputed unit-circle points for smooth, super-fast vector orbital paths (1 draw call per orbit!).
-  let ellipseSteps = range(36).map(i => { c: cos(i / 36 * 2 * pi), s: sin(i / 36 * 2 * pi) })
-  let ringBackPts = range(19).map(i => { c: cos(pi + i / 18 * pi), s: sin(pi + i / 18 * pi) })
-  let ringFrontPts = range(19).map(i => { c: cos(i / 18 * pi), s: sin(i / 18 * pi) })
-  let ringDustBack = range(6).map(i => { c: cos(pi + (i + 0.5) / 6 * pi), s: sin(pi + (i + 0.5) / 6 * pi) })
-  let ringDustFront = range(6).map(i => { c: cos((i + 0.5) / 6 * pi), s: sin((i + 0.5) / 6 * pi) })
+  // Ring angle samples (back half: pi..2*pi, front half: 0..pi).
+  let ringBack = range(22).map(i => pi + (i + 0.5) / 22 * pi)
+  let ringFront = range(22).map(i => (i + 0.5) / 22 * pi)
+  let orbitDots = range(24).map(i => i / 24 * 2 * pi)
 
-  // Fast background stars: 22 crisp dot stars + 6 ASCII twinkle stars.
-  let dotStars = range(22).map(i => {
+  // Background ASCII stars.
+  let starGlyphs = ".,+*'"
+  let stars = range(34).map(i => {
     x: hash(i, 1),
     y: hash(i, 2),
-    r: 0.7 + hash(i, 3) * 0.9,
-    speed: 0.5 + hash(i, 4) * 1.4,
+    glyph: sub(starGlyphs, floor(hash(i, 3) * len(starGlyphs)), floor(hash(i, 3) * len(starGlyphs)) + 1),
+    speed: 0.5 + hash(i, 4) * 1.6,
     phase: hash(i, 5) * 6.283,
-    bright: 0.25 + hash(i, 6) * 0.5
-  })
-  let asciiStars = range(6).map(i => {
-    x: hash(i + 40, 1),
-    y: hash(i + 40, 2),
-    g: i % 2 == 0 ? "+" : "*",
-    speed: 0.6 + hash(i + 40, 4) * 1.2,
-    phase: hash(i + 40, 5) * 6.283
+    size: 8 + floor(hash(i, 6) * 4),
+    bright: 0.28 + hash(i, 7) * 0.52
   })
 
   // Grid dimensions for 1..10 items.
@@ -147,6 +139,7 @@ face "solar" {
   let gCols = wide
     ? (gridCount == 1 ? 1 : gridCount <= 4 ? 2 : gridCount <= 6 ? 3 : gridCount <= 8 ? 4 : 5)
     : (gridCount <= 2 ? 1 : gridCount <= 6 ? 2 : 3)
+  let gRows = ceil(gridCount / gCols)
 
   background: synced
     ? radial(0.5, 0.45, 0.9, [background, mix(background, surface, 0.6)])
@@ -162,56 +155,50 @@ face "solar" {
       let cy = height / 2
 
       if body.kind == "solar" {
-        let maxRx = min(width * 0.46, height * 0.44)
-        let tilt = mini ? 0.64 : 0.74
+        let maxR = min(width, height) * (mini ? 0.44 : 0.46)
+        let tilt = 0.56
         let sunCol = synced ? accent : #FFE082
-        let sunCore = synced ? fgCol : #FFF8D6
-        let trackCol = alpha(synced ? mutCol : #8A95B0, mini ? 0.24 : 0.30)
+        let trackCol = alpha(synced ? mutCol : #848C9E, mini ? 0.22 : 0.28)
 
-        // Central Sun multi-layer corona glow + structured ASCII Sun.
-        circle(cx, cy, maxRx * 0.30, fill: radial(cx, cy, maxRx * 0.30, [
-          alpha(sunCol, 0.28),
-          alpha(sunCol, 0.08),
+        // Central Sun glow + ASCII Sun.
+        circle(cx, cy, maxR * 0.26, fill: radial(cx, cy, maxR * 0.26, [
+          alpha(sunCol, 0.22),
+          alpha(sunCol, 0.05),
           alpha(sunCol, 0)
         ]))
-
-        if mini {
-          text("(@)", cx, cy, size: clamp(maxRx * 0.26, 9, 14), align: center, font: mono, bold: true, color: sunCol)
-        } else {
-          let sSz = clamp(maxRx * 0.11, 12, 17)
-          let pulse = sin(time * 2.0) > 0
-          text(pulse ? "\\ | /" : ". | .", cx, cy - sSz * 0.95, size: sSz * 0.72, align: center, font: mono, color: alpha(sunCol, 0.72))
-          text("- (@) -", cx, cy, size: sSz, align: center, font: mono, bold: true, color: sunCore)
-          text(pulse ? "/ | \\" : "' | '", cx, cy + sSz * 0.95, size: sSz * 0.72, align: center, font: mono, color: alpha(sunCol, 0.72))
+        let sunPulse = sin(time * 2.2) > 0 ? "@" : "#"
+        let sunSize = mini ? clamp(maxR * 0.28, 10, 16) : clamp(maxR * 0.16, 16, 26)
+        text(sunPulse, cx, cy, size: sunSize, align: center, font: mono, bold: true, color: sunCol)
+        if !mini {
+          text("*", cx - sunSize * 0.72, cy, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
+          text("*", cx + sunSize * 0.72, cy, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
+          text(":", cx, cy - sunSize * 0.72, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
+          text(":", cx, cy + sunSize * 0.72, size: sunSize * 0.65, align: center, font: mono, color: alpha(sunCol, 0.7))
         }
 
-        // Smooth elliptical orbital tracks (1 path call per orbit) + distinct ASCII planets.
+        // Orbit tracks + orbiting planets.
         for pl, pi in orbitPlanets {
-          let rx = maxRx * pl.r
+          let rx = maxR * pl.r
           let ry = rx * tilt
+          // Subtle ASCII dotted ellipse (every other planet in mini to stay super clean).
           if !mini || pi % 2 == 1 {
-            path(ellipseSteps.map(e => [cx + e.c * rx, cy + e.s * ry]), closed: true, stroke: trackCol, width: mini ? 0.65 : 0.9)
+            for a in orbitDots {
+              text(".", cx + cos(a) * rx, cy + sin(a) * ry, size: mini ? 6 : 8, align: center, font: mono, color: trackCol)
+            }
           }
-
-          let ang = time * pl.speed * 0.48 + pl.phase
+          let ang = time * pl.speed * 0.55 + pl.phase
           let px = cx + cos(ang) * rx
           let py = cy + sin(ang) * ry
           let pCol = synced ? mix(accent, fgCol, pi / 10) : pl.col
-          let depth = 0.86 + 0.18 * sin(ang)
-          let pSize = (mini ? 8.5 : 11.5) * pl.sz * depth
-
-          // Subtle planet glow behind each body.
-          circle(px, py, pSize * 0.95, fill: radial(px, py, pSize * 0.95, [alpha(pCol, 0.26), alpha(pCol, 0)]))
-          text(mini ? (pl.id == "saturn" ? "-#-" : pl.id == "jupiter" ? "@" : "o") : pl.g, px, py, size: pSize, align: center, font: mono, bold: true, color: pCol)
-
-          // Tiny Moon orbiting Earth even in the full Solar System overview!
-          if !mini && pl.id == "earth" {
-            let mAng = time * 2.6
-            circle(px + cos(mAng) * 14, py + sin(mAng) * 9, 1.8, fill: alpha(fgCol, 0.85))
+          let pSize = mini ? (pl.id == "jupiter" || pl.id == "saturn" ? 11 : 9) : (pl.id == "jupiter" || pl.id == "saturn" ? 15 : 12)
+          // Saturn's mini ASCII ring in solar view!
+          if pl.id == "saturn" {
+            text("-#-", px, py, size: pSize, align: center, font: mono, bold: true, color: pCol)
+          } else {
+            text(pl.g, px, py, size: pSize, align: center, font: mono, bold: true, color: pCol)
           }
-
           if !mini {
-            text(pl.short, px, py + pSize * 0.95 + 4, size: 7.5, align: center, font: mono, letterSpacing: 1.0, color: alpha(pCol, 0.82))
+            text(pl.short, px, py + 12, size: 7.5, align: center, font: mono, letterSpacing: 0.8, color: alpha(pCol, 0.78))
           }
         }
       } else {
@@ -221,7 +208,7 @@ face "solar" {
         let hasWideFeature = body.ring != "none" || len(body.moons) > 0
         let scaleFac = hasWideFeature ? (mini ? 0.52 : 0.56) : (mini ? 0.76 : 0.78)
         let avail = min(width, height) * scaleFac
-        let cellW = clamp(avail / (gridMaxC * 2 + 2), mini ? 3.2 : 5.6, mini ? 7.0 : 11.2)
+        let cellW = clamp(avail / (gridMaxC * 2 + 2), mini ? 3.2 : 5.2, mini ? 7.0 : 10.5)
         let cellH = cellW / aspect
         let glyphSize = cellH * 0.88
         let pxR = gridR * cellH
@@ -232,58 +219,58 @@ face "solar" {
         let darkBase = synced ? accent : body.cLow
 
         // Atmospheric / coronal halo.
-        circle(cx, cy, pxR * 1.58, fill: radial(cx, cy, pxR * 1.58, [
-          alpha(pGlow, body.kind == "sun" ? 0.24 : 0.12),
-          alpha(pGlow, body.kind == "sun" ? 0.08 : 0.03),
+        circle(cx, cy, pxR * 1.55, fill: radial(cx, cy, pxR * 1.55, [
+          alpha(pGlow, body.kind == "sun" ? 0.22 : 0.11),
+          alpha(pGlow, body.kind == "sun" ? 0.07 : 0.03),
           alpha(pGlow, 0)
         ]))
 
-        // Clean hairline moon orbital ellipses in Focus View (1 draw call per moon!).
+        // Faint moon orbit tracks in Focus View.
         if !mini && len(body.moons) > 0 {
           for m in body.moons {
-            let mRx = pxR * m.r
-            let mRy = mRx * m.tilt
-            path(ellipseSteps.map(e => [cx + e.c * mRx, cy + e.s * mRy]), closed: true, stroke: alpha(mutCol, 0.22), width: 0.8)
+            for a in orbitDots {
+              let ox = cx + cos(a) * pxR * m.r
+              let oy = cy + sin(a) * pxR * m.r * m.tilt
+              let d2 = (ox - cx) * (ox - cx) + (oy - cy) * (oy - cy)
+              if d2 > (pxR * 1.04) * (pxR * 1.04) {
+                text(".", ox, oy, size: 7, align: center, font: mono, color: alpha(mutCol, 0.25))
+              }
+            }
           }
         }
 
-        // Back half of rings (behind planet): crisp vector ring bands + ASCII shimmer dust.
+        // Back half of rings (behind planet).
         if body.ring == "flat" {
-          path(ringBackPts.map(e => [cx + e.c * pxR * 1.52, cy + e.s * pxR * 0.43 + e.c * pxR * 0.22]), stroke: alpha(pHigh, 0.52), width: mini ? 2.5 : 5.0)
-          path(ringBackPts.map(e => [cx + e.c * pxR * 1.84, cy + e.s * pxR * 0.52 + e.c * pxR * 0.26]), stroke: alpha(pLow, 0.42), width: mini ? 1.8 : 3.2)
-          if !mini {
-            for e in ringDustBack {
-              let rx = e.c * pxR * 1.68
-              let ry = e.s * pxR * 0.47
-              text("~", cx + rx, cy + ry + rx * 0.14, size: glyphSize * 0.72, align: center, font: mono, color: alpha(pHigh, 0.65))
-            }
+          let rCol = alpha(pHigh, 0.72)
+          for a in ringBack {
+            let rx1 = cos(a) * pxR * 1.48
+            let ry1 = sin(a) * pxR * 0.42
+            let rx2 = cos(a) * pxR * 1.82
+            let ry2 = sin(a) * pxR * 0.52
+            text("=", cx + rx1, cy + ry1 + rx1 * 0.16, size: glyphSize * 0.82, align: center, font: mono, color: rCol)
+            text("-", cx + rx2, cy + ry2 + rx2 * 0.16, size: glyphSize * 0.78, align: center, font: mono, color: alpha(pLow, 0.75))
           }
         } else if body.ring == "vert" {
-          path(ringBackPts.map(e => [cx + e.s * pxR * 0.36, cy + e.c * pxR * 1.58]), stroke: alpha(pHigh, 0.48), width: mini ? 1.8 : 3.2)
-          if !mini {
-            for e in ringDustBack {
-              text(":", cx + e.s * pxR * 0.36, cy + e.c * pxR * 1.58, size: glyphSize * 0.72, align: center, font: mono, color: alpha(pHigh, 0.62))
-            }
+          let rCol = alpha(pHigh, 0.65)
+          for a in ringBack {
+            let rx = sin(a) * pxR * 0.36
+            let ry = cos(a) * pxR * 1.56
+            text(":", cx + rx, cy + ry, size: glyphSize * 0.8, align: center, font: mono, color: rCol)
           }
         }
 
-        // Back moons (sin(ang) < 0, smoothly occulted when passing behind the planet disk).
+        // Back moons (sin(ang) < 0, hidden if behind the planet disk).
         for m in body.moons {
           let ang = time * m.speed + m.phase
-          let sAng = sin(ang)
-          if sAng < 0 {
+          if sin(ang) < 0 {
             let mx = cx + cos(ang) * pxR * m.r
-            let my = cy + sAng * pxR * m.r * m.tilt
+            let my = cy + sin(ang) * pxR * m.r * m.tilt
             let d2 = (mx - cx) * (mx - cx) + (my - cy) * (my - cy)
-            if d2 > (pxR * 0.98) * (pxR * 0.98) {
-              let mCol = synced ? mix(mutCol, accent, 0.5) : m.col
-              let depth = 0.78 + 0.22 * (1 + sAng)
-              let mr = (mini ? 2.2 : 4.2) * m.sz * depth
-              circle(mx, my, mr * 2.1, fill: radial(mx, my, mr * 2.1, [alpha(mCol, 0.22), alpha(mCol, 0)]))
-              circle(mx, my, mr, fill: alpha(mCol, 0.68))
-              circle(mx + mr * 0.28, my - mr * 0.22, mr * 0.45, fill: alpha(fgCol, 0.45))
+            if d2 > (pxR * 0.96) * (pxR * 0.96) {
+              let mCol = alpha(fgCol, 0.62)
+              text(m.g, mx, my, size: mini ? 8 : 11, align: center, font: mono, color: mCol)
               if !mini {
-                text(m.name, mx, my + mr + 9, size: 7.5, align: center, font: mono, letterSpacing: 1.0, color: alpha(mutCol, 0.72))
+                text(m.name, mx, my + 11, size: 7.5, align: center, font: mono, letterSpacing: 0.8, color: alpha(mutCol, 0.65))
               }
             }
           }
@@ -334,41 +321,35 @@ face "solar" {
           text(rowSpans, cx, gy, size: glyphSize, align: center, font: mono)
         }
 
-        // Front half of rings (sweeping cleanly in front of planet).
+        // Front half of rings (sweeping in front of planet).
         if body.ring == "flat" {
-          path(ringFrontPts.map(e => [cx + e.c * pxR * 1.52, cy + e.s * pxR * 0.43 + e.c * pxR * 0.22]), stroke: alpha(pHigh, 0.82), width: mini ? 2.8 : 5.5)
-          path(ringFrontPts.map(e => [cx + e.c * pxR * 1.84, cy + e.s * pxR * 0.52 + e.c * pxR * 0.26]), stroke: alpha(pLow, 0.68), width: mini ? 2.0 : 3.5)
-          if !mini {
-            for e in ringDustFront {
-              let rx = e.c * pxR * 1.68
-              let ry = e.s * pxR * 0.47
-              text("=", cx + rx, cy + ry + rx * 0.14, size: glyphSize * 0.74, align: center, font: mono, color: alpha(pHigh, 0.92))
-            }
+          let rCol = alpha(pHigh, 0.94)
+          for a in ringFront {
+            let rx1 = cos(a) * pxR * 1.48
+            let ry1 = sin(a) * pxR * 0.42
+            let rx2 = cos(a) * pxR * 1.82
+            let ry2 = sin(a) * pxR * 0.52
+            text("=", cx + rx1, cy + ry1 + rx1 * 0.16, size: glyphSize * 0.86, align: center, font: mono, color: rCol)
+            text("-", cx + rx2, cy + ry2 + rx2 * 0.16, size: glyphSize * 0.8, align: center, font: mono, color: alpha(pLow, 0.88))
           }
         } else if body.ring == "vert" {
-          path(ringFrontPts.map(e => [cx + e.s * pxR * 0.36, cy + e.c * pxR * 1.58]), stroke: alpha(pHigh, 0.78), width: mini ? 2.0 : 3.5)
-          if !mini {
-            for e in ringDustFront {
-              text(":", cx + e.s * pxR * 0.36, cy + e.c * pxR * 1.58, size: glyphSize * 0.74, align: center, font: mono, color: alpha(pHigh, 0.9))
-            }
+          let rCol = alpha(pHigh, 0.88)
+          for a in ringFront {
+            let rx = sin(a) * pxR * 0.36
+            let ry = cos(a) * pxR * 1.56
+            text(":", cx + rx, cy + ry, size: glyphSize * 0.84, align: center, font: mono, color: rCol)
           }
         }
 
-        // Front moons (sin(ang) >= 0, larger & brighter with shaded crescent + soft glow).
+        // Front moons (sin(ang) >= 0, passing in front of the planet).
         for m in body.moons {
           let ang = time * m.speed + m.phase
-          let sAng = sin(ang)
-          if sAng >= 0 {
+          if sin(ang) >= 0 {
             let mx = cx + cos(ang) * pxR * m.r
-            let my = cy + sAng * pxR * m.r * m.tilt
-            let mCol = synced ? mix(accent, fgCol, 0.45) : m.col
-            let depth = 0.92 + 0.28 * sAng
-            let mr = (mini ? 2.5 : 5.0) * m.sz * depth
-            circle(mx, my, mr * 2.4, fill: radial(mx, my, mr * 2.4, [alpha(mCol, 0.35), alpha(mCol, 0)]))
-            circle(mx, my, mr, fill: mCol)
-            circle(mx - mr * 0.3, my + mr * 0.22, mr * 0.58, fill: alpha(#000000, 0.32))
+            let my = cy + sin(ang) * pxR * m.r * m.tilt
+            text(m.g, mx, my, size: mini ? 9 : 13, align: center, font: mono, bold: true, color: fgCol)
             if !mini {
-              text(m.name, mx, my + mr + 10, size: 8, align: center, font: mono, fontWeight: 600, letterSpacing: 1.0, color: alpha(fgCol, 0.92))
+              text(m.name, mx, my + 12, size: 8, align: center, font: mono, letterSpacing: 0.8, color: alpha(fgCol, 0.88))
             }
           }
         }
@@ -379,17 +360,13 @@ face "solar" {
   Box {
     fill: true
 
-    // Fast twinkling background starfield (vector dots + 6 ASCII hero stars).
+    // Subtle twinkling background starfield across the whole page.
     Canvas {
       fill: true
       let starCol = synced ? mix(mutCol, accent, 0.3) : mutCol
-      for s in dotStars {
-        let tw = 0.28 + 0.72 * (0.5 + 0.5 * sin(time * s.speed + s.phase))
-        circle(s.x * width, s.y * height, s.r, fill: alpha(starCol, s.bright * tw * 0.65))
-      }
-      for s in asciiStars {
+      for s in stars {
         let tw = 0.25 + 0.75 * (0.5 + 0.5 * sin(time * s.speed + s.phase))
-        text(s.g, s.x * width, s.y * height, size: 9, align: center, font: mono, color: alpha(starCol, tw * 0.48))
+        text(s.glyph, s.x * width, s.y * height, size: s.size, align: center, font: mono, color: alpha(starCol, s.bright * tw * 0.55))
       }
     }
 
