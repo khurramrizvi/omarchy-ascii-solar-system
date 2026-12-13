@@ -10,9 +10,9 @@ face "solar" {
   source now = clock every 1m
   source modes = android.modes
 
-  state viewMode = "focus" persist       // "focus" | "grid"
+  state viewMode = "grid" persist        // "focus" | "grid"
   state focusId = "solar" persist        // active body in focus view
-  state gridIds = ["solar", "earth", "jupiter", "saturn"] persist
+  state gridIds = ["solar", "sun", "mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"] persist
   state editing = false                  // grid arrangement editor
   state colorMode = "original" persist   // "original" | "theme"
 
